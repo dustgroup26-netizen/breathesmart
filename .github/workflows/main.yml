@@ -1,0 +1,28 @@
+name: Daily Air Quality Notification
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # รันทุกวันเวลา 01:00 UTC (เท่ากับ 08:00 น. เวลาไทย)
+  workflow_dispatch: # เพิ่มปุ่มกดรันเองเพื่อทดสอบ
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run PM2.5 Alert
+        env:
+          LINE_ACCESS_TOKEN: ${{ secrets.LINE_ACCESS_TOKEN }}
+          STATION_ID: ${{ secrets.STATION_ID }}
+        run: node index.js
